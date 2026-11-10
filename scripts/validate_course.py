@@ -13,7 +13,15 @@ for kt, maximum in data['kt_maxima'].items():
     practical = (root/f'practicals/KT{kt}.md').read_text(encoding='utf-8')
     for w in [w for w in data['works'] if str(w['kt']) == kt]:
         section = practical.split('## '+w['id']+'.',1)[1].split('\n## ',1)[0]
-        rubric = section.split('**Критерии:**',1)[1].split('**Проверка',1)[0]
+        criteria_marker = next(
+            marker for marker in ('**Критерии:**', '**За что начисляются баллы:**')
+            if marker in section
+        )
+        question_marker = next(
+            marker for marker in ('**Проверка', '**Вопрос для защиты:')
+            if marker in section
+        )
+        rubric = section.split(criteria_marker,1)[1].split(question_marker,1)[0]
         assert sum(map(int,re.findall(r'— (\d+)',rubric))) == w['max_points'],w['id']
 assert sum(data['kt_maxima'].values()) == 100
 errors=[]
