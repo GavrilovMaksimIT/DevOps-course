@@ -1,0 +1,58 @@
+{
+    "annotations":  {
+                        "list":  [
+
+                                 ]
+                    },
+    "editable":  true,
+    "id":  347023925407744,
+    "panels":  [
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "workshop-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "reqps"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  24,
+                                       "x":  0,
+                                       "y":  0
+                                   },
+                       "id":  1,
+                       "options":  {
+                                       "legend":  {
+                                                      "displayMode":  "list",
+                                                      "placement":  "bottom"
+                                                  },
+                                       "tooltip":  {
+                                                       "mode":  "single"
+                                                   }
+                                   },
+                       "targets":  [
+                                       {
+                                           "expr":  "rate(devops_http_requests_total{role=\"web\",status=\"200\"}[1m])",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "Web HTTP 200: requests/sec",
+                       "type":  "timeseries"
+                   }
+               ],
+    "schemaVersion":  39,
+    "time":  {
+                 "from":  "now-15m",
+                 "to":  "now"
+             },
+    "timezone":  "browser",
+    "title":  "Workshop web requests",
+    "uid":  "workshop-web-requests",
+    "version":  1
+}

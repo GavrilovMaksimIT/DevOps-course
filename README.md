@@ -49,3 +49,25 @@
 **Обычные команды выполняются из корня вашей копии репозитория.** Команды внутри Linux-контейнера явно отмечены. Не устанавливайте ПО на компьютеры кабинета самостоятельно. Если Docker недоступен, сообщите преподавателю.
 
 Преподавателю: [подготовка кабинета](teacher/PREFLIGHT.md), [план курса](teacher/PROGRAM_MAP.md), [отчёт о проверке](teacher/VALIDATION.md).
+
+## Мой результат
+
+### Воспроизводимый запуск
+
+```text
+python -m unittest discover -s tests -p test_app.py -v
+docker build -f docker/bootstrap.Dockerfile -t devops-course:base lab
+docker compose -f compose.student.yaml up -d
+docker compose -f compose.student.yaml --profile monitoring up -d
+docker compose run --rm ansible banner.yml
+```
+
+Рабочая копия Compose — [compose.student.yaml](compose.student.yaml). `api` и `web` используют собранный образ; заявки `api` сохраняет в именованный том `requests`. `web` обращается к `api` по имени сервиса Compose, а наружу публикуется порт 8080.
+
+### Мониторинг, IaC и восстановление
+
+Prometheus собирает `/metrics` с `api:8000` и `web:8000`; Grafana использует источник `Workshop Prometheus`. Панель и её запрос сохранены в [evidence/K4-02-dashboard.json](evidence/K4-02-dashboard.json). Ansible декларативно поддерживает banner в `/data/banner.txt` через [ansible/banner.yml](ansible/banner.yml); повторное применение без изменений должно быть идемпотентным (`changed=0`).
+
+Цепочка: исходники → тесты → образ → сервис → сигнал `up`/HTTP 503 → запуск остановленного `api` → проверка старых и новых заявок. Отчёты: [K4-01](evidence/K4-01.md), [K4-02](evidence/K4-02.md), [K4-03](evidence/K4-03.md), [K4-04](evidence/K4-04.md), [K4-05](evidence/K4-05.md).
+
+Индивидуальное изменение — сообщение `workshop_message` в `ansible/banner.yml`, доступное через `/api/banner`.
